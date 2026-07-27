@@ -1,0 +1,65 @@
+@startuml architecture
+
+title 3-Layer Client-Server Architecture
+
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+'─────────────────────────────────────
+' CLIENT – MVC Architecture
+'─────────────────────────────────────
+package "Client (MVC)" as client #LightYellow {
+    component [View\n──────────\nUI / Templates] as view
+    component [Controller\n──────────────\nInput Handling] as controller
+    component [Model\n─────────────\nClient-side State] as clientModel
+
+    view      -down-> controller : user events
+    controller -down-> clientModel : update
+    clientModel -up-> view : render
+}
+
+'─────────────────────────────────────
+' SERVER – Stratified Systems Architecture
+'─────────────────────────────────────
+package "Server (Stratified Systems)" as server #LightBlue {
+    component [Presentation Layer\n────────────────────\nREST Controllers / Routes] as presentation
+    component [Business Logic Layer\n───────────────────────\nServices / Use Cases] as business
+    component [Data Access Layer\n──────────────────────\nRepositories / ODM] as dataAccess
+
+    presentation -down-> business   : calls
+    business     -down-> dataAccess : queries
+}
+
+'─────────────────────────────────────
+' PIPES & FILTERS – Separate Service
+' Filters shown with ⚙ gear icon.
+' Pipe connectors approximated as bold
+' colored arrows (PlantUML has no
+' native tube/pipe connector shape).
+'─────────────────────────────────────
+package "Pipes & Filters Service" as pipeline #LightGreen {
+    component "⚙  Filter: Ingest"    as f1
+    component "⚙  Filter: Validate"  as f2
+    component "⚙  Filter: Transform" as f3
+    component "⚙  Filter: Emit"      as f4
+
+    f1 -[bold,#555555,thickness=4]right-> f2 : "| pipe |"
+    f2 -[bold,#555555,thickness=4]right-> f3 : "| pipe |"
+    f3 -[bold,#555555,thickness=4]right-> f4 : "| pipe |"
+}
+
+'─────────────────────────────────────
+' DATABASE – SQL Server
+'─────────────────────────────────────
+database "SQL Server\n(Database)" as db #LightCoral
+
+'─────────────────────────────────────
+' CONNECTIONS
+'─────────────────────────────────────
+client      -right-> presentation : HTTP / REST
+dataAccess  -down->  db           : SQL queries
+business    -right-> f1           : sends data
+f4          -left->  business     : processed data
+
+@enduml

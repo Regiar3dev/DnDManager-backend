@@ -3,15 +3,15 @@ dotenv.config();
 
 import express from 'express';
 import cors from 'cors';
-import { connectDB } from './config/database';
+import { connectDB } from './shared/config/database';
 
 // Initialize Firebase Admin
-import './config/firebase.config';
+import './shared/config/firebase.config';
 
-import authRouter from './routes/auth.route';
-import campaignRouter from './routes/campaign.route';
-import sessionRouter from './routes/session.route';
-import characterRouter from './routes/character.route';
+import authRouter from './modules/auth/auth.routes';
+import campaignRouter from './modules/campaign/campaign.routes';
+import sessionRouter from './modules/session/session.routes';
+import characterRouter from './modules/character/character.routes';
 
 const app = express();
 
@@ -34,3 +34,4 @@ app.use('/api/characters', characterRouter);
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
+
