@@ -2,6 +2,7 @@ import joi from 'joi';
 
 
 export const statsCreateSchema = joi.object({
+  ac: joi.number().min(0).optional(),
   hp: joi.number().greater(0).required().messages({
     'number.base': 'HP must be a number',
     'number.greater': 'HP must be greater than 0',
@@ -44,7 +45,8 @@ export const statsCreateSchema = joi.object({
   }),
 })
 
-export const statsUpdateSchema = joi.object({   
+export const statsUpdateSchema = joi.object({
+  ac: joi.number().min(0).optional(),
   hp: joi.number().min(0).messages({
     'number.base': 'HP must be a number',
     'number.min': 'HP cannot be negative',
@@ -87,16 +89,8 @@ export const statsUpdateSchema = joi.object({
 })
 
 export const CharacterCreateSchema = joi.object({
-  campaign: joi.string().hex().length(24).required().messages({
-    'string.hex': 'Campaign ID must be a valid hex string',
-    'string.length': 'Campaign ID must be 24 characters long',
-    'any.required': 'Campaign ID is required',
-  }),
-  owner: joi.string().hex().length(24).required().messages({
-    'string.hex': 'Owner ID must be a valid hex string',
-    'string.length': 'Owner ID must be 24 characters long',
-    'any.required': 'Owner ID is required',
-  }),
+  campaign: joi.string().hex().length(24).allow(null).optional(),
+  owner: joi.string().hex().length(24).optional(),
   name: joi.string().min(1).max(100).required().messages({
     'string.min': 'Name must be at least 1 character long',
     'string.max': 'Name must be at most 100 characters long',

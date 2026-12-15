@@ -221,10 +221,12 @@ export default class CampaignController {
                 return res.status(404).json({ error: 'Campaign not found' });
             }
             
-            if (!campaign.characters || campaign.characters.length === 0) {
-                return res.status(404).json({ error: 'No characters found for this campaign' });
+            const userId = req.user?._id.toString();
+            const isMember = campaign.DM.toString() === userId || campaign.players.some(p => p.toString() === userId);
+            if (!isMember) {
+                return res.status(403).json({ error: 'Forbidden: Not a member of the campaign' });
             }
-            
+
             res.status(200).json(campaign.characters);
         } catch (error) {
             console.error('Error fetching campaign characters:', error);

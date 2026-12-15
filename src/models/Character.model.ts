@@ -67,6 +67,7 @@ const characterSchema = new Schema<ICharacter>(
     stats: {
       hp: { type: Number, required: true },
       maxHp: { type: Number, required: true },
+      ac: { type: Number },
       strength: { type: Number, required: true },
       dexterity: { type: Number, required: true },
       constitution: { type: Number, required: true },

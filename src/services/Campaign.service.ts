@@ -160,7 +160,10 @@ export default class CampaignService {
     }
 
     static async getCampaignCharacters(campaignId: string) {
-        const campaign = await Campaign.findById(campaignId).populate('characters');
+        const campaign = await Campaign.findById(campaignId).populate({
+            path: 'characters',
+            populate: { path: 'owner', select: 'displayName' },
+        });
 
         if (!campaign) {
             throw new Error('Campaign not found');
