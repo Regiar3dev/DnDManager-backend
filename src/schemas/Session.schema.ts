@@ -34,9 +34,8 @@ export const SessionSchema = joi.object({
 });
 
 export const SessionNoteSchema = joi.object({
-  note: joi.string().min(1).required().messages({
+  note: joi.string().allow('').required().messages({
     'string.base': 'Note must be a string',
-    'string.empty': 'Note cannot be empty',
     'any.required': 'Note is required',
   }),
   forDM: joi.boolean().required().messages({
