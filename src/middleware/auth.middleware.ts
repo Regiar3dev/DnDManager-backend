@@ -11,6 +11,7 @@ declare global {
 }
 import { Response, NextFunction } from 'express';
 import admin from '../config/firebase.config';
+import DemoAuthService, { isDemoAuth } from '../services/DemoAuth.service';
 
 export default async function authMiddleware (
   req: Request,
@@ -30,7 +31,9 @@ export default async function authMiddleware (
   }
 
   try {
-    const decodedToken = await admin.auth().verifyIdToken(token);
+    const decodedToken = isDemoAuth()
+      ? DemoAuthService.verify(token)
+      : await admin.auth().verifyIdToken(token);
     
     req.auth = { uid: decodedToken.uid };
     next();

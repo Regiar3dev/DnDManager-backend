@@ -12,6 +12,7 @@ import authRouter from './routes/auth.route';
 import campaignRouter from './routes/campaign.route';
 import sessionRouter from './routes/session.route';
 import characterRouter from './routes/character.route';
+import NpcDialogueController from './controllers/npcDialogue.controller';
 
 const app = express();
 
@@ -30,6 +31,11 @@ app.use('/api/auth', authRouter);
 app.use('/api/campaigns', campaignRouter);
 app.use('/api/sessions', sessionRouter);
 app.use('/api/characters', characterRouter);
+
+if (process.env.DEMO_AUTH === 'true') {
+  app.get('/api/demo/dialogue-failure', NpcDialogueController.getFailureSwitch);
+  app.post('/api/demo/dialogue-failure', NpcDialogueController.setFailureSwitch);
+}
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

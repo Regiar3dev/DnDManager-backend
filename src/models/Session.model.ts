@@ -1,5 +1,13 @@
 import { Schema, model, Document, Types } from 'mongoose';
 
+export type VoteValue = 'yes' | 'no' | 'maybe';
+
+export interface IDateProposal {
+  _id: Types.ObjectId;
+  date: Date;
+  votes: { user: Types.ObjectId; vote: VoteValue }[];
+}
+
 export interface ISession extends Document {
   campaign: Types.ObjectId; // Campaña a la que pertenece la sesión
   sessionNumber: number; // Número de la sesión dentro de la campaña
@@ -7,8 +15,10 @@ export interface ISession extends Document {
   description: string;
   status: 'planned' | 'ongoing' | 'paused' | 'completed';
   coverPhoto: string;
-  startDate: Date;
-  endDate: Date;
+  startDate?: Date;
+  endDate?: Date;
+  dateProposals: IDateProposal[];
+  dateConfirmed: boolean;
   notesDM: string;
   notesPlayers: string;
   participants: Types.ObjectId[]; // Usuarios que participaron en la sesión
@@ -65,7 +75,19 @@ const sessionSchema = new Schema<ISession>(
     }],
     startDate: {
       type: Date,
-      required: true,
+      required: false,
+    },
+    dateProposals: [{
+      date: { type: Date, required: true },
+      votes: [{
+        user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+        vote: { type: String, enum: ['yes', 'no', 'maybe'], required: true },
+        _id: false,
+      }],
+    }],
+    dateConfirmed: {
+      type: Boolean,
+      default: false,
     },
     endDate: {
       type: Date,

@@ -128,8 +128,8 @@ export default class CampaignController {
             ? 'Player' : null;
 
             if (userRole === 'Player') {
-                const { name, description, DM, players, characters, sessions } = campaign;
-                return res.status(200).json({ name, description, DM, players, characters, sessions });
+                const { _id, name, description, DM, players, characters, sessions } = campaign;
+                return res.status(200).json({ _id, name, description, DM, players, characters, sessions });
             }
             else res.status(200).json(campaign);
         } catch (error) {

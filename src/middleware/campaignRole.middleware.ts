@@ -55,3 +55,14 @@ export const requireCampaignRole = (role: string) => async (req: Request, res: R
         return res.status(500).json({ error: 'Internal server error' });
     }
 }
+
+export const requireCampaignMember = async (req: Request, res: Response, next: NextFunction) => {
+    const userId = req.user?._id.toString();
+    const session = await Session.findById(req.params.sessionId);
+    if (!session) return res.status(404).json({ error: 'Session not found' });
+
+    const campaign = await CampaignService.getCampaignById(session.campaign.toString());
+    const isMember = campaign && (campaign.DM.toString() === userId || campaign.players.some(p => p.toString() === userId));
+    if (!isMember) return res.status(403).json({ error: 'Forbidden: Not a member of the campaign' });
+    next();
+};

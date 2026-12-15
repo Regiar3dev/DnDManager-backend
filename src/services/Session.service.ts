@@ -1,5 +1,6 @@
 import { Campaign } from '../models';
 import { Session } from '../models/Session.model';
+import { SessionRuleError } from './SessionPlanning.service';
 
 export interface createSessionData {
     campaign: string;
@@ -33,6 +34,7 @@ export default class SessionService {
             ...data,
             campaign: ExistingCampaign._id,
             sessionNumber: nextSessionNumber,
+            status: 'planned',
         });
 
         await session.save();
@@ -69,28 +71,39 @@ export default class SessionService {
         return session;
     }
 
-    static async startSession(sessionId: string) {
-        return Session.findByIdAndUpdate(
-            sessionId,
-            { status: 'ongoing', startDate: new Date(Date.now()) },
-            { new: true }
-        );
+    private static async transition(sessionId: string, allowed: string[], apply: (s: any) => void) {
+        const session = await Session.findById(sessionId);
+        if (!session) return null;
+        if (!allowed.includes(session.status)) {
+            throw new SessionRuleError(`Transición no permitida desde el estado "${session.status}"`);
+        }
+        apply(session);
+        await session.save();
+        return session;
     }
 
-    static async pauseSession(sessionId: string) { // Falta booleano indicando estado de la sesion
-        return Session.findByIdAndUpdate(
-            sessionId,
-            { status: 'paused', endDate: new Date(Date.now()) },
-            { new: true }
-        );
+    static async startSession(sessionId: string) {
+        return this.transition(sessionId, ['planned'], (session) => {
+            const now = new Date();
+            const sameDay = session.startDate && session.startDate.toDateString() === now.toDateString();
+            if (!sameDay) session.startDate = now;
+            session.status = 'ongoing';
+        });
+    }
+
+    static async pauseSession(sessionId: string) {
+        return this.transition(sessionId, ['ongoing'], (session) => { session.status = 'paused'; });
+    }
+
+    static async resumeSession(sessionId: string) {
+        return this.transition(sessionId, ['paused'], (session) => { session.status = 'ongoing'; });
     }
 
     static async endSession(sessionId: string) {
-        return Session.findByIdAndUpdate(
-            sessionId,
-            { status: 'completed', endDate: new Date(Date.now()) },
-            { new: true }
-        );
+        return this.transition(sessionId, ['ongoing', 'paused'], (session) => {
+            session.status = 'completed';
+            session.endDate = new Date();
+        });
     }
 
     static async addNoteToSession(sessionId: string, note: string, forDM: boolean) {

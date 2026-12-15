@@ -4,6 +4,7 @@ import SessionService, { createSessionData } from '../services/Session.service';
 import UserService from '../services/User.service';
 import { populate } from 'dotenv';
 import { Types } from 'mongoose';
+import { SessionRuleError } from '../services/SessionPlanning.service';
 
 export default class SessionController{ 
     static async createSession(req: Request, res: Response) {
@@ -87,19 +88,14 @@ export default class SessionController{
                 return;
             }
 
-            const participantRole = session.participants.some(participantId => participantId.toString() === userId) ? 'Participant' : null;
-
-            if (!participantRole || participantRole === null) {
-                res.status(403).json({ error: 'Forbidden: Not a participant of the session' });
+            const isPlayer = campaign?.players.some(p => p.toString() === userId);
+            if (!isPlayer) {
+                res.status(403).json({ error: 'Forbidden: Not a member of the campaign' });
                 return;
             }
 
-            if (participantRole === 'Participant') {
-                const { notesDM, ...sessionData } = session.toObject();
-                res.status(200).json(sessionData);
-                return;
-            }
-            else res.status(200).json(session);
+            const { notesDM, ...sessionData } = session.toObject();
+            res.status(200).json(sessionData);
         } catch (error) {
             res.status(500).json({ error: 'Error fetching session' });
             console.error('Error fetching session:', error);
@@ -176,10 +172,24 @@ export default class SessionController{
             res.status(200).json(session);
 
         } catch (error) {
+            if (error instanceof SessionRuleError) return res.status(error.status).json({ error: error.message });
             console.error('Error starting session:', error);
             res.status(500).json({ error: 'Error starting session' });
         }
 
+    }
+
+    static async resumeSession(req: Request, res: Response) {
+        const { sessionId } = req.params;
+        try {
+            const session = await SessionService.resumeSession(sessionId!);
+            if (!session) return res.status(404).json({ error: 'Session not found' });
+            res.status(200).json(session);
+        } catch (error) {
+            if (error instanceof SessionRuleError) return res.status(error.status).json({ error: error.message });
+            console.error('Error resuming session:', error);
+            res.status(500).json({ error: 'Error resuming session' });
+        }
     }
 
     static async pauseSession(req: Request, res: Response) {
@@ -199,6 +209,7 @@ export default class SessionController{
             res.status(200).json(session);
 
         } catch (error) {
+            if (error instanceof SessionRuleError) return res.status(error.status).json({ error: error.message });
             console.error('Error pausing session:', error);
             res.status(500).json({ error: 'Error pausing session' });
         }
@@ -221,6 +232,7 @@ export default class SessionController{
             res.status(200).json(session);
 
         } catch (error) {
+            if (error instanceof SessionRuleError) return res.status(error.status).json({ error: error.message });
             console.error('Error ending session:', error);
             res.status(500).json({ error: 'Error ending session' });
         }

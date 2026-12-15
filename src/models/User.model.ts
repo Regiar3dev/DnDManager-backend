@@ -7,6 +7,7 @@ export enum IUserRole {
 
 export interface IUser extends Document {
   firebaseId: string;
+  passwordHash?: string;
   email: string;
   displayName: string;
   role: IUserRole[];
@@ -23,6 +24,10 @@ const userSchema = new Schema<IUser>(
       required: true,
       unique: true,
       index: true,
+    },
+    passwordHash: {
+      type: String,
+      select: false,
     },
     email: {
       type: String,
