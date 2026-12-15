@@ -1,11 +1,11 @@
 import axios from 'axios';
 import { DialogueFailureSwitch } from './DialogueFailureSwitch';
-import { DialogueServiceError, IDialogueGenerator, NpcParams } from './IDialogueGenerator';
+import { DialogueContext, DialogueServiceError, IDialogueGenerator, NpcParams } from './IDialogueGenerator';
 
 // Cliente para cualquier servicio compatible con la API de OpenAI
 // (Groq con plan gratuito, OpenRouter con modelos ":free", Ollama local, etc.).
 export default class LlmDialogueGenerator implements IDialogueGenerator {
-  async generate({ race, npcClass, state, idea, campaignName }: NpcParams): Promise<string> {
+  async generate({ campaignName, ruleSystem, sessionSummary }: DialogueContext, { race, npcClass, state, idea }: NpcParams): Promise<string> {
     if (DialogueFailureSwitch.get()) throw new DialogueServiceError();
 
     const url = process.env.LLM_API_URL;
@@ -29,8 +29,8 @@ export default class LlmDialogueGenerator implements IDialogueGenerator {
             {
               role: 'user',
               content:
-                `Campaña: ${campaignName ?? 'sin nombre'}. NPC: ${race}, ${npcClass}, estado emocional: ${state}. ` +
-                `Idea del diálogo: ${idea}.`,
+                `Campaña: ${campaignName} (sistema: ${ruleSystem}). Escena: ${sessionSummary}. ` +
+                `NPC: ${race}, ${npcClass}, estado emocional: ${state}. Idea del diálogo: ${idea}.`,
             },
           ],
         },

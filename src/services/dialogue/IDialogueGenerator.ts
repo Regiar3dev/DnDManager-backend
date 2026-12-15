@@ -3,11 +3,16 @@ export interface NpcParams {
   npcClass: string;
   state: string;
   idea: string;
-  campaignName?: string;
+}
+
+export interface DialogueContext {
+  campaignName: string;
+  ruleSystem: string;
+  sessionSummary: string;
 }
 
 export interface IDialogueGenerator {
-  generate(params: NpcParams): Promise<string>;
+  generate(context: DialogueContext, params: NpcParams): Promise<string>;
 }
 
 export class DialogueServiceError extends Error {

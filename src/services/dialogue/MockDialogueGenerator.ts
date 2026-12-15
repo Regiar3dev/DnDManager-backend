@@ -1,5 +1,5 @@
 import { DialogueFailureSwitch } from './DialogueFailureSwitch';
-import { DialogueServiceError, IDialogueGenerator, NpcParams } from './IDialogueGenerator';
+import { DialogueContext, DialogueServiceError, IDialogueGenerator, NpcParams } from './IDialogueGenerator';
 
 const OPENINGS: Record<string, string[]> = {
   furioso: ['¡Basta de rodeos!', '¡No toleraré otra palabra más!'],
@@ -22,7 +22,7 @@ const FLAVOR: Record<string, string> = {
 const pick = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length)]!;
 
 export default class MockDialogueGenerator implements IDialogueGenerator {
-  async generate({ race, npcClass, state, idea }: NpcParams): Promise<string> {
+  async generate(_context: DialogueContext, { race, npcClass, state, idea }: NpcParams): Promise<string> {
     if (DialogueFailureSwitch.get()) throw new DialogueServiceError();
 
     await new Promise(resolve => setTimeout(resolve, 1200));
