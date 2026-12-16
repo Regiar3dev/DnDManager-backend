@@ -11,7 +11,8 @@
     "build": "tsc",
     "seed": "ts-node src/seed.ts",
     "test": "vitest run",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test:structural": "vitest run src/modules/session/dateSuggestionPolicy.structural.test.ts src/modules/ruleset/providers/CampaignRuleSetDecorator.structural.test.ts --coverage --coverage.include=src/modules/session/dateSuggestionPolicy.ts --coverage.include=src/modules/ruleset/providers/CampaignRuleSetDecorator.ts --coverage.reporter=text"
   },
   "dependencies": {
     "axios": "^1.13.2",
@@ -29,6 +30,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.10.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "socket.io-client": "^4.8.4",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
